@@ -2,28 +2,113 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Search, Package, Filter, ArrowRight } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
+import CatalogueCard, { type CatalogueProduct } from '../components/CatalogueCard'
 import { services } from '../data/services'
+
+const CATALOGUE_PRODUCTS: Array<Omit<CatalogueProduct, 'categoryLabel'>> = [
+  {
+    id: 1,
+    name: 'Premium Writing Set',
+    category: 'office-essentials',
+    subtitle: 'Executive pen trio in a presentation tray with a stitched hardcover notebook.',
+    price: 'Contact for pricing',
+    tag: 'Bulk Ready',
+    image: '/images/catalogue/premium-writing-set.jpg'
+  },
+  {
+    id: 2,
+    name: 'Business Card Pack',
+    category: 'print-solutions',
+    subtitle: 'Thick textured cotton cards with custom corporate branding and matte box.',
+    price: 'Contact for pricing',
+    tag: 'Custom Print',
+    image: '/images/catalogue/business-card-pack.jpg'
+  },
+  {
+    id: 3,
+    name: 'USB Hub & Accessories',
+    category: 'it-supplies',
+    subtitle: 'Aluminum multi-port USB-C hub, braided cables, portable SSD & travel pouch.',
+    price: 'Contact for pricing',
+    tag: 'IT Standard',
+    image: '/images/catalogue/usb-hub-accessories.jpg'
+  },
+  {
+    id: 4,
+    name: 'Cleaning Kit Bundle',
+    category: 'housekeeping-hygiene',
+    subtitle: 'Commercial spray bottles, microfiber cloths, wipes dispenser & scrub brush.',
+    price: 'Contact for pricing',
+    tag: 'Facility Pack',
+    image: '/images/catalogue/cleaning-kit-bundle.jpg'
+  },
+  {
+    id: 5,
+    name: 'First Aid Kit',
+    category: 'healthcare-hygiene',
+    subtitle: 'Hard-shell workplace medical kit stocked with bandages, gauze & antiseptics.',
+    price: 'Contact for pricing',
+    tag: 'Compliance',
+    image: '/images/catalogue/first-aid-kit.jpg'
+  },
+  {
+    id: 6,
+    name: 'Pantry Supplies Pack',
+    category: 'pantry-hospitality',
+    subtitle: 'Ceramic mugs, stainless thermal carafe, eco cups, stirrers & beverage canisters.',
+    price: 'Contact for pricing',
+    tag: 'Office Pantry',
+    image: '/images/catalogue/pantry-supplies-pack.jpg'
+  },
+  {
+    id: 7,
+    name: 'Packaging Box Set',
+    category: 'packaging-materials',
+    subtitle: 'Multi-size corrugated cartons, bubble wrap, padded mailers & tape dispenser.',
+    price: 'Contact for pricing',
+    tag: 'Dispatch Ready',
+    image: '/images/catalogue/packaging-box-set.jpg'
+  },
+  {
+    id: 8,
+    name: 'Safety Equipment Kit',
+    category: 'maintenance-safety',
+    subtitle: 'Industrial hard hat, protective goggles, high-grip gloves & acoustic earmuffs.',
+    price: 'Contact for pricing',
+    tag: 'PPE Certified',
+    image: '/images/catalogue/safety-equipment-kit.jpg'
+  }
+]
 
 export default function Catalogue() {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
 
-  const demoProducts = [
-    { id: 1, name: 'Premium Writing Set', category: 'office-essentials', price: 'Contact for pricing' },
-    { id: 2, name: 'Business Card Pack', category: 'print-solutions', price: 'Contact for pricing' },
-    { id: 3, name: 'USB Hub & Accessories', category: 'it-supplies', price: 'Contact for pricing' },
-    { id: 4, name: 'Cleaning Kit Bundle', category: 'housekeeping-hygiene', price: 'Contact for pricing' },
-    { id: 5, name: 'First Aid Kit', category: 'healthcare-hygiene', price: 'Contact for pricing' },
-    { id: 6, name: 'Pantry Supplies Pack', category: 'pantry-hospitality', price: 'Contact for pricing' },
-    { id: 7, name: 'Packaging Box Set', category: 'packaging-materials', price: 'Contact for pricing' },
-    { id: 8, name: 'Safety Equipment Kit', category: 'maintenance-safety', price: 'Contact for pricing' }
-  ]
+  const products: CatalogueProduct[] = CATALOGUE_PRODUCTS.map((item) => {
+    const service = services.find((s) => s.slug === item.category)
+    return {
+      ...item,
+      categoryLabel: service?.title ?? item.category
+    }
+  })
 
-  const filteredProducts = demoProducts.filter(product => {
-    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredProducts = products.filter((product) => {
+    const q = searchTerm.trim().toLowerCase()
+    const matchesSearch =
+      !q ||
+      product.name.toLowerCase().includes(q) ||
+      product.subtitle.toLowerCase().includes(q) ||
+      product.categoryLabel.toLowerCase().includes(q)
     const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory
     return matchesSearch && matchesCategory
   })
+
+  const activeCategoryCount = products.reduce<Record<string, number>>((acc, item) => {
+    acc[item.category] = (acc[item.category] || 0) + 1
+    return acc
+  }, {})
+
+  const availableCategories = services.filter((s) => activeCategoryCount[s.slug])
 
   return (
     <>
@@ -39,7 +124,7 @@ export default function Catalogue() {
           <div className="card" style={{ marginBottom: '2rem', padding: '1.5rem' }}>
             <div className="grid grid-2" style={{ alignItems: 'end' }}>
               <div>
-                <label>Search Products</label>
+                <label htmlFor="catalogue-search">Search Products</label>
                 <div style={{ position: 'relative' }}>
                   <Search
                     size={20}
@@ -52,8 +137,9 @@ export default function Catalogue() {
                     }}
                   />
                   <input
+                    id="catalogue-search"
                     type="text"
-                    placeholder="Search products..."
+                    placeholder="Search products, categories, or supplies..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     style={{ paddingLeft: '3rem' }}
@@ -61,7 +147,7 @@ export default function Catalogue() {
                 </div>
               </div>
               <div>
-                <label>Category</label>
+                <label htmlFor="catalogue-category">Category</label>
                 <div style={{ position: 'relative' }}>
                   <Filter
                     size={20}
@@ -74,75 +160,75 @@ export default function Catalogue() {
                     }}
                   />
                   <select
+                    id="catalogue-category"
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
                     style={{ paddingLeft: '3rem' }}
                   >
                     <option value="all">All Categories</option>
-                    {services.map(service => (
-                      <option key={service.id} value={service.slug}>{service.title}</option>
+                    {services.map((service) => (
+                      <option key={service.id} value={service.slug}>
+                        {service.title}
+                      </option>
                     ))}
                   </select>
                 </div>
               </div>
+            </div>
+
+            {/* Quick Category Pills */}
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: '0.5rem',
+                marginTop: '1.25rem',
+                paddingTop: '1.25rem',
+                borderTop: '1px solid var(--color-border-light)'
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedCategory('all')}
+                className={`catalogue-filter-pill ${selectedCategory === 'all' ? 'is-active' : ''}`}
+              >
+                All ({products.length})
+              </button>
+              {availableCategories.map((service) => (
+                <button
+                  type="button"
+                  key={service.id}
+                  onClick={() => setSelectedCategory(service.slug)}
+                  className={`catalogue-filter-pill ${selectedCategory === service.slug ? 'is-active' : ''}`}
+                >
+                  {service.title}
+                </button>
+              ))}
             </div>
           </div>
 
           {/* Products Grid */}
           {filteredProducts.length > 0 ? (
             <div className="grid grid-4">
-              {filteredProducts.map((product) => {
-                const service = services.find(s => s.slug === product.category)
-                return (
-                  <div key={product.id} className="card" style={{ padding: '1.5rem' }}>
-                    <div
-                      style={{
-                        width: '100%',
-                        height: '150px',
-                        backgroundColor: 'var(--color-bg-main)',
-                        borderRadius: 'var(--radius-md)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginBottom: '1rem'
-                      }}
-                    >
-                      <Package size={48} style={{ color: 'var(--color-text-muted)' }} />
-                    </div>
-                    <span
-                      style={{
-                        fontSize: '0.75rem',
-                        color: 'var(--color-secondary)',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                        marginBottom: '0.5rem',
-                        display: 'block'
-                      }}
-                    >
-                      {service?.title}
-                    </span>
-                    <h4 style={{ marginBottom: '0.5rem', fontSize: '1rem' }}>{product.name}</h4>
-                    <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', marginBottom: '1rem' }}>
-                      {product.price}
-                    </p>
-                    <Link
-                      to="/get-a-quote"
-                      className="btn btn-outline btn-sm"
-                      style={{ width: '100%', justifyContent: 'center' }}
-                    >
-                      Enquire
-                    </Link>
-                  </div>
-                )
-              })}
+              {filteredProducts.map((product, index) => (
+                <CatalogueCard
+                  key={`${selectedCategory}-${product.id}`}
+                  product={product}
+                  index={index}
+                />
+              ))}
             </div>
           ) : (
-            <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
+            <div className="card animate-fade-in" style={{ textAlign: 'center', padding: '3rem' }}>
               <Package size={64} style={{ color: 'var(--color-text-muted)', margin: '0 auto 1rem' }} />
               <h3 style={{ marginBottom: '0.5rem' }}>No Products Found</h3>
               <p style={{ marginBottom: '1.5rem' }}>Try adjusting your search or filter criteria.</p>
               <button
-                onClick={() => { setSearchTerm(''); setSelectedCategory('all') }}
+                onClick={() => {
+                  setSearchTerm('')
+                  setSelectedCategory('all')
+                }}
                 className="btn btn-secondary"
               >
                 Clear Filters
