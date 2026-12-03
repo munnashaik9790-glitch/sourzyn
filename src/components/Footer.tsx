@@ -76,12 +76,17 @@ export default function Footer() {
               </li>
               <li style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
                 <Phone size={18} style={{ color: 'var(--color-secondary)', flexShrink: 0, marginTop: '0.125rem' }} />
-                <a
-                  href={`tel:${config.contact.phone}`}
-                  style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.875rem' }}
-                >
-                  {config.contact.phone}
-                </a>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                  {config.contact.phones.map((phone) => (
+                    <a
+                      key={phone}
+                      href={`tel:${phone.replace(/\s+/g, '')}`}
+                      style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.875rem' }}
+                    >
+                      {phone}
+                    </a>
+                  ))}
+                </div>
               </li>
               <li style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
                 <MapPin size={18} style={{ color: 'var(--color-secondary)', flexShrink: 0, marginTop: '0.125rem' }} />

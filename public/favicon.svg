@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A5F" />
+      <stop offset="100%" stop-color="#14233B" />
+    </linearGradient>
+    <linearGradient id="teal" x1="20" y1="32" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18B8AA" />
+      <stop offset="100%" stop-color="#0F9D91" />
+    </linearGradient>
+  </defs>
+
+  <!-- Brand navy rounded square -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" stroke="#0F9D91" stroke-opacity="0.35" stroke-width="1.5" />
+
+  <!-- Lower S ribbon in brand teal -->
+  <path
+    d="M32 32 C38 34.875 44 37.75 44 41 C44 49.5 21 49.5 21 43"
+    stroke="url(#teal)"
+    stroke-width="7.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Upper S ribbon in crisp white -->
+  <path
+    d="M43 21 C43 14.5 20 14.5 20 23 C20 26.25 26 29.125 32 32"
+    stroke="#FFFFFF"
+    stroke-width="7.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Brand gold accent node -->
+  <circle cx="48" cy="16" r="3.5" fill="#F4B544" />
+</svg>
