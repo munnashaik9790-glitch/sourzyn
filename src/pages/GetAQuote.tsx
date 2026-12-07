@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import PageHeader from '../components/PageHeader'
 import SEO from '../components/SEO'
+import { sendEnquiry } from '../utils/sendEnquiry'
 
 interface FormData {
   fullName: string
@@ -35,6 +36,7 @@ export default function GetAQuote() {
     requirements: ''
   })
 
+  const [botcheck, setBotcheck] = useState(false)
   const [errors, setErrors] = useState<FormErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitSuccess, setSubmitSuccess] = useState(false)
@@ -81,6 +83,7 @@ export default function GetAQuote() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isSubmitting) return
 
     if (!validateForm()) {
       return
@@ -89,12 +92,24 @@ export default function GetAQuote() {
     setIsSubmitting(true)
     setSubmitError('')
 
-    // Demo mode - in production, this would send data to a backend
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500))
-      
-      // For demo purposes, just show success
+      await sendEnquiry({
+        subject: `New Quote Request from ${formData.fullName} (${formData.companyName})`,
+        replyto: formData.email,
+        botcheck,
+        fields: {
+          'Form Type': 'Request a Quote',
+          'Full Name': formData.fullName,
+          'Company Name': formData.companyName,
+          'Business Email': formData.email,
+          'Phone Number': formData.phone,
+          Category: formData.category,
+          'Estimated Quantity': formData.quantity || 'Not specified',
+          'Delivery Location': formData.location,
+          Requirements: formData.requirements
+        }
+      })
+
       setSubmitSuccess(true)
       setFormData({
         fullName: '',
@@ -106,8 +121,12 @@ export default function GetAQuote() {
         location: '',
         requirements: ''
       })
-    } catch {
-      setSubmitError('An error occurred. Please try again.')
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'An error occurred while sending your request. Please try again.'
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -187,6 +206,15 @@ export default function GetAQuote() {
 
               <div className="card" style={{ padding: '2rem' }}>
                 <form onSubmit={handleSubmit}>
+                  <input
+                    type="checkbox"
+                    name="botcheck"
+                    checked={botcheck}
+                    onChange={(e) => setBotcheck(e.target.checked)}
+                    style={{ display: 'none' }}
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
                   <div className="form-group">
                     <label htmlFor="fullName">Full Name *</label>
                     <input
@@ -235,7 +263,7 @@ export default function GetAQuote() {
                         name="phone"
                         value={formData.phone}
                         onChange={handleChange}
-                        placeholder="7842371473"
+                        placeholder="Your phone number"
                       />
                       {errors.phone && <p className="error">{errors.phone}</p>}
                     </div>

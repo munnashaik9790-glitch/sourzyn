@@ -3,6 +3,7 @@ import { Mail, Phone, MapPin, Clock } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import SEO from '../components/SEO'
 import { siteConfig } from '../data/site-config'
+import { sendEnquiry } from '../utils/sendEnquiry'
 
 interface ContactFormData {
   name: string
@@ -21,22 +22,51 @@ export default function Contact() {
     message: ''
   })
 
+  const [botcheck, setBotcheck] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitSuccess, setSubmitSuccess] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setIsSubmitting(true)
+    if (isSubmitting) return
 
-    // Demo mode
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    setSubmitSuccess(true)
-    setFormData({ name: '', email: '', phone: '', subject: '', message: '' })
-    setIsSubmitting(false)
+    setIsSubmitting(true)
+    setSubmitError('')
+
+    try {
+      await sendEnquiry({
+        subject: 'New Contact Enquiry - Sourzyn Website',
+        replyto: formData.email,
+        botcheck,
+        fields: {
+          'Form Type': 'Contact Us',
+          Name: formData.name,
+          Email: formData.email,
+          Phone: formData.phone || 'Not provided',
+          'Enquiry Subject': formData.subject,
+          Message: formData.message
+        }
+      })
+
+      setSubmitSuccess(true)
+      setFormData({ name: '', email: '', phone: '', subject: '', message: '' })
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'An error occurred while sending your message. Please try again.'
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }))
+    if (submitError) {
+      setSubmitError('')
+    }
   }
 
   if (submitSuccess) {
@@ -105,6 +135,15 @@ export default function Contact() {
 
               <div className="card" style={{ padding: '2rem' }}>
                 <form onSubmit={handleSubmit}>
+                  <input
+                    type="checkbox"
+                    name="botcheck"
+                    checked={botcheck}
+                    onChange={(e) => setBotcheck(e.target.checked)}
+                    style={{ display: 'none' }}
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
                   <div className="form-group">
                     <label htmlFor="name">Your Name *</label>
                     <input
@@ -139,7 +178,7 @@ export default function Contact() {
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="7842371473"
+                      placeholder="Your phone number"
                     />
                   </div>
 
@@ -173,6 +212,20 @@ export default function Contact() {
                       required
                     />
                   </div>
+
+                  {submitError && (
+                    <div
+                      style={{
+                        padding: '1rem',
+                        backgroundColor: '#FEE2E2',
+                        color: '#DC2626',
+                        borderRadius: 'var(--radius-md)',
+                        marginBottom: '1rem'
+                      }}
+                    >
+                      {submitError}
+                    </div>
+                  )}
 
                   <button
                     type="submit"
@@ -239,12 +292,17 @@ export default function Contact() {
                     </div>
                     <div>
                       <h4 style={{ marginBottom: '0.25rem' }}>Phone</h4>
-                      <a
-                        href="tel:+91XXXXXXXXXX"
-                        style={{ color: 'var(--color-text-muted)', fontSize: '0.9375rem' }}
-                      >
-                        7842371473
-                      </a>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                        {siteConfig.contact.phones.map((phone) => (
+                          <a
+                            key={phone}
+                            href={`tel:${phone.replace(/\s+/g, '')}`}
+                            style={{ color: 'var(--color-text-muted)', fontSize: '0.9375rem' }}
+                          >
+                            {phone}
+                          </a>
+                        ))}
+                      </div>
                     </div>
                   </li>
 

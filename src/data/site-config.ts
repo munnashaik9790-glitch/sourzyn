@@ -5,8 +5,8 @@ export const siteConfig = {
   domain: 'sourzyn.com',
   contact: {
     email: 'sales@sourzyn.com',
-    phone: '+91 7842371473',
-    phones: ['+91 77951 44694', '+91 7842371473'],
+    phone: '+91 77951 44694',
+    phones: ['+91 77951 44694'],
     address: "20th 'B, 93, 13th Cross Rd, Old Madiwala, Madiwala, Venkateshwara Layout, BTM 1st Stage, Bengaluru, Karnataka 560068",
     hours: 'Mon - Sat: 9:00 AM - 6:00 PM'
   },
